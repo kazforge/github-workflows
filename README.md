@@ -1,21 +1,24 @@
 # KazForge GitHub workflows
 
-Shared, versioned reusable GitHub Actions workflows for KazForge projects.
+Product-independent repository for shared, versioned GitHub Actions workflows
+used across KazForge projects.
 
-## Publish documentation
+## JSON:API documentation publishing
 
-`publish-docs.yml` packages `docs/site/`, uploads the archive to a product
-release, and notifies the `jsonapi-docs` portal. Pass `release-tag` to publish
-docs from a software release tag, or omit it for a docs-only update pushed to
-`main` that changed only `docs/site/`.
+`publish-docs.yml` is specific to the JSON:API documentation portal
+(`jsonapi-docs`). It packages `docs/site/` from a product repository and
+publishes it to a product release. Pass `release-tag` to publish docs from a
+software release tag, or omit it for a docs-only update pushed to `main` that
+changed only `docs/site/`.
 
 Product repositories keep guides in `docs/site/` (with `index.md` and
-`nav.yml`) and their version in `.release-please-manifest.json`. Set the
-`RELEASE_APP_CLIENT_ID` repository variable and
-`RELEASE_APP_PRIVATE_KEY` secret; the App needs Contents-write access to the
-product repository and `jsonapi-docs`.
+`nav.yml`) and their version in `.release-please-manifest.json`. Set
+`RELEASE_APP_CLIENT_ID` as an Actions variable and `RELEASE_APP_PRIVATE_KEY` as
+an Actions secret; the App needs Contents-write access to the product
+repository and `jsonapi-docs`.
 
-Call it from the product repository, pinning a reviewed commit by full SHA:
+Call the workflow from the product repository, pinned to a reviewed commit by
+full SHA:
 
 ```yaml
 name: Publish documentation revisions
@@ -38,15 +41,10 @@ jobs:
 ```
 
 For a software release, call the same workflow from a `docs-publish` job after
-publication and pass `release-tag` (for example the Release Please tag) with
-the same credentials.
+publication and pass `release-tag` with the same credentials.
 
 ## Versioning
 
 Releases use semantic versions and immutable `vX.Y.Z` tags, created by Release
 Please from Conventional Commits. Pin callers to a full commit SHA from a
 reviewed release, never a moving branch or tag.
-
-This repository lints workflows with actionlint, validates Conventional
-Commits, and runs dependency review on pull requests. Renovate keeps pinned
-actions up to date.
