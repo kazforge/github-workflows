@@ -9,13 +9,16 @@ used across KazForge projects.
 (`jsonapi-docs`). It packages `docs/site/` from a product repository and
 publishes it to a product release. Pass `release-tag` to publish docs from a
 software release tag, or omit it for a docs-only update pushed to `main` that
-changed only `docs/site/`.
+changed only `docs/site/`. Before publishing documentation revisions, the
+current stable release must contain its original valid `docs-site.tar.gz`,
+published using `release-tag`.
 
 Product repositories keep guides in `docs/site/` (with `index.md` and
 `nav.yml`) and their version in `.release-please-manifest.json`. Set
 `RELEASE_APP_CLIENT_ID` as an Actions variable and `RELEASE_APP_PRIVATE_KEY` as
 an Actions secret; the App needs Contents-write access to the product
-repository and `jsonapi-docs`.
+repository and `jsonapi-docs`. `jsonapi-docs` must share the product
+repository's owner.
 
 Call the workflow from the product repository, pinned to a reviewed commit by
 full SHA:
