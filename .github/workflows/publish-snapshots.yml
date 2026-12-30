@@ -1,0 +1,81 @@
+name: Publish snapshot
+
+on:
+  workflow_call:
+    inputs:
+      next_version:
+        description: Next release version (X.Y.Z) for workflow_dispatch runs only
+        required: false
+        type: string
+        default: ''
+    secrets:
+      CENTRAL_USERNAME:
+        required: true
+      CENTRAL_PASSWORD:
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.ref_type == 'branch' && github.ref_protected &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Read proposed version
+        if: github.event_name == 'push'
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          head=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" --paginate \
+            -f state=open -f base=main \
+            -f head="$GITHUB_REPOSITORY_OWNER:release-please--branches--main--components--${GITHUB_REPOSITORY#*/}" |
+            jq -sr --arg repository "$GITHUB_REPOSITORY" '
+              [.[][] | select(.head.repo.full_name == $repository and any(.labels[]; .name == "autorelease: pending"))]
+              | if length == 1 then .[0].head.sha else empty end')
+          if [[ -z "$head" ]]; then
+            echo "No unique pending release PR; skip this snapshot."
+            exit 0
+          fi
+          version=$(gh api "repos/$GITHUB_REPOSITORY/contents/.release-please-manifest.json?ref=$head" \
+            -H 'Accept: application/vnd.github.raw+json' | jq -er '."."')
+          main_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main_head" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced; skip this snapshot."
+            exit 0
+          fi
+          echo "next_version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish snapshot
+        if: github.event_name == 'workflow_dispatch' || steps.version.outputs.next_version != ''
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.next_version }}
+          RELEASE_VERSION: ${{ steps.version.outputs.next_version }}
+          ORG_GRADLE_PROJECT_centralSnapshotsUsername: ${{ secrets.CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_centralSnapshotsPassword: ${{ secrets.CENTRAL_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            NEXT_VERSION="$INPUT_VERSION"
+          else
+            NEXT_VERSION="$RELEASE_VERSION"
+          fi
+          if [[ ! "$NEXT_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Enter the next release version as X.Y.Z (for example 1.2.0)." >&2
+            exit 1
+          fi
+          ./gradlew -Pversion="${NEXT_VERSION}-${GITHUB_SHA}-SNAPSHOT" publishAllPublicationsToCentralSnapshotsRepository

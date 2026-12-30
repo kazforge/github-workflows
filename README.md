@@ -46,6 +46,37 @@ jobs:
 For a software release, call the same workflow from a `docs-publish` job after
 publication and pass `release-tag` with the same credentials.
 
+## Maven Central snapshots
+
+Publish Gradle snapshots with `publish-snapshots.yml`. Each snapshot
+uses the version `<version>-<sha>-SNAPSHOT`.
+
+Your repository needs the Gradle task
+`publishAllPublicationsToCentralSnapshotsRepository`. The workflow uses Java 21.
+You decide when to publish in your calling workflow.
+
+- **Manual:** Run from a protected branch and pass `next_version` (e.g. `1.2.0`).
+- **Automatic:** Call on pushes to protected `main` and omit `next_version`.
+  The workflow uses the pending Release Please version and skips publishing
+  if no unique release PR exists or `main` has moved on.
+
+Automatic publishing expects a Release Please root package named after
+its repository. Pass the Maven Central credentials as shown below.
+
+```yaml
+jobs:
+  snapshot:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: kazforge/github-workflows/.github/workflows/publish-snapshots.yml@<FULL_COMMIT_SHA> # vX.Y.Z
+    with:
+      next_version: ${{ inputs.next_version }} # omit on automatic push jobs
+    secrets:
+      CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+      CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+```
+
 ## Versioning
 
 Releases use semantic versions and immutable `vX.Y.Z` tags, created by Release
