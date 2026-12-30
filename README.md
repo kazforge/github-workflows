@@ -9,9 +9,9 @@ used across KazForge projects.
 (`jsonapi-docs`). It packages `docs/site/` from a product repository and
 publishes it to a product release. Pass `release-tag` to publish docs from a
 software release tag, or omit it for a docs-only update pushed to `main` that
-changed only `docs/site/`. Before publishing documentation revisions, the
-current stable release must contain its original valid `docs-site.tar.gz`,
-published using `release-tag`.
+changed only `docs/site/`. New originals are published using `release-tag`.
+Documentation revisions require a valid original from the current stable
+release and also accept valid legacy originals.
 
 Product repositories keep guides in `docs/site/` (with `index.md` and
 `nav.yml`) and their version in `.release-please-manifest.json`. Set
