@@ -1,0 +1,7 @@
+paths:
+  .github/workflows/publish-docs.yml:
+    ignore:
+      # actionlint does not yet recognise the documented job.workflow_*
+      # properties used to check out the called workflow's shared scripts.
+      # https://github.com/rhysd/actionlint/pull/707
+      - 'property "workflow_(repository|sha)" is not defined in object type'

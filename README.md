@@ -1,47 +1,52 @@
-# Publish documentation
+# KazForge GitHub workflows
 
-Keep guides in `docs/site/` and the version in `.release-please-manifest.json`.
-Set `RELEASE_APP_CLIENT_ID` as a repository variable and
-`RELEASE_APP_PRIVATE_KEY` as a secret.
-The App needs Contents-write on that repository and same-owner `jsonapi-docs`.
-Pin `<FULL_COMMIT_SHA>` to a reviewed shared commit. Do not add a caller-level lock.
+Shared, versioned reusable GitHub Actions workflows for KazForge projects.
 
-## Software releases
+## Publish documentation
 
-Replace the existing `docs-publish` job with this caller after Maven Central
-publication succeeds. `release-tag` selects the tag whose `docs-site.tar.gz` is published.
+`publish-docs.yml` packages `docs/site/`, uploads the archive to a product
+release, and notifies the `jsonapi-docs` portal. Pass `release-tag` to publish
+docs from a software release tag, or omit it for a docs-only update pushed to
+`main` that changed only `docs/site/`.
 
-```yaml
-  docs-publish:
-    needs: [release-please, publish]
-    if: needs.publish.result == 'success'
-    permissions:
-      contents: read
-    uses: kazforge/github-workflows/.github/workflows/publish-docs.yml@<FULL_COMMIT_SHA>
-    with:
-      release-tag: ${{ needs.release-please.outputs.tag_name }}
-      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-    secrets:
-      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-```
+Product repositories keep guides in `docs/site/` (with `index.md` and
+`nav.yml`) and their version in `.release-please-manifest.json`. Set the
+`RELEASE_APP_CLIENT_ID` repository variable and
+`RELEASE_APP_PRIVATE_KEY` secret; the App needs Contents-write access to the
+product repository and `jsonapi-docs`.
 
-## Docs-only updates
-
-Omit `release-tag` to append `docs-site-rN.tar.gz` to the manifest's latest published
-software release. Add this workflow in Core or Spring; mixed pushes are skipped.
+Call it from the product repository, pinning a reviewed commit by full SHA:
 
 ```yaml
+name: Publish documentation revisions
+
 on:
   push:
     branches: [main]
     paths: ['docs/site/**']
+
 permissions:
   contents: read
+
 jobs:
-  docs:
-    uses: kazforge/github-workflows/.github/workflows/publish-docs.yml@<FULL_COMMIT_SHA>
+  publish:
+    uses: kazforge/github-workflows/.github/workflows/publish-docs.yml@<FULL_COMMIT_SHA> # v0.1.0
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
+
+For a software release, call the same workflow from a `docs-publish` job after
+publication and pass `release-tag` (for example the Release Please tag) with
+the same credentials.
+
+## Versioning
+
+Releases use semantic versions and immutable `vX.Y.Z` tags, created by Release
+Please from Conventional Commits. Pin callers to a full commit SHA from a
+reviewed release, never a moving branch or tag.
+
+This repository lints workflows with actionlint, validates Conventional
+Commits, and runs dependency review on pull requests. Renovate keeps pinned
+actions up to date.
