@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/kazforge/github-workflows/compare/v0.2.0...v0.2.1) (2026-12-31)
+
+
+### Workflows
+
+* maintain npm lockfiles weekly ([bc53b82](https://github.com/kazforge/github-workflows/commit/bc53b823fded1de83aa7702258304bd5c26c0495))
+* update js-yaml to 4.3.3 ([8de8a8e](https://github.com/kazforge/github-workflows/commit/8de8a8e3523dee63b68063acee1397b2de89cb8b))
+
 ## [0.2.0](https://github.com/kazforge/github-workflows/compare/v0.1.1...v0.2.0) (2026-12-30)
 
 
