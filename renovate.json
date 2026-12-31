@@ -9,19 +9,38 @@
   "npm": {
     "lockFileMaintenance": {
       "enabled": true,
-      "schedule": ["* * * * 1"]
+      "schedule": [
+        "* * * * 1"
+      ]
     }
   },
   "packageRules": [
     {
       "description": "Java compatibility versions are explicit CI matrix intent, not Renovate-managed dependencies. Keep updating the setup-java action itself.",
-      "matchManagers": ["github-actions"],
-      "matchDatasources": ["java-version"],
-      "matchPackageNames": ["java", "java-jdk", "java-jre"],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDatasources": [
+        "java-version"
+      ],
+      "matchPackageNames": [
+        "java",
+        "java-jdk",
+        "java-jre"
+      ],
       "enabled": false
+    },
+    {
+      "description": "Release dependency changes in reusable workflows separately from repository CI.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/publish-docs.yml",
+        ".github/workflows/publish-snapshots.yml"
+      ],
+      "semanticCommitType": "fix",
+      "additionalBranchPrefix": "shared-"
     }
-  ],
-  "vulnerabilityAlerts": {
-    "semanticCommitType": "fix"
-  }
+  ]
 }
