@@ -9,8 +9,10 @@ and release provenance.
 
 - Prefer complete reusable workflows and built-in GitHub Actions features. Remove duplication where it
   simplifies the workflow, and extract shared code only when there is a concrete need.
-- Preserve caller inputs, secrets, and publishing behavior. Pin actions and reusable workflow calls
-  to full commit SHAs, pin container images by digest, and grant only the permissions each job or token needs.
+- Preserve caller inputs, secrets, and publishing behavior. Pin external actions and cross-repository
+  reusable workflow calls to full commit SHAs. Relative workflow calls within the same repository use
+  the caller commit without a ref. Pin container images by digest and grant only the permissions each
+  job or token needs.
 
 ## Checks and releases
 
